@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bengali-asr"
+version = "0.1.0"
+description = "Reusable pipeline pieces for fine-tuning Whisper on Bengali (SLR37)"
+requires-python = ">=3.9"
+dependencies = [
+    "numpy",
+    "pandas",
+    "scikit-learn",
+]
+
+[project.optional-dependencies]
+audio = ["librosa", "soundfile"]
+train = ["torch", "transformers"]
+metrics = ["jiwer"]
+dev = ["pytest", "pytest-cov", "librosa", "soundfile", "jiwer", "torch"]
+
+[tool.setuptools.packages.find]
+include = ["bengali_asr*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=bengali_asr --cov-report=term-missing"
+
+[tool.coverage.run]
+source = ["bengali_asr"]
