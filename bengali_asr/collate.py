@@ -20,13 +20,13 @@ def stack_input_features(features: Sequence[torch.Tensor]) -> torch.Tensor:
     return torch.stack(list(features))
 
 
-def pad_label_batch(
-    labels: Sequence[torch.Tensor], pad_token_id: int | None = None
-) -> torch.Tensor:
+def pad_label_batch(labels: Sequence[torch.Tensor]) -> torch.Tensor:
     """Right-pad label sequences with ``IGNORE_INDEX``.
 
-    Existing ``pad_token_id`` positions are also replaced by ``IGNORE_INDEX`` so
-    the loss ignores them.
+    Only the added padding is masked. Tokens inside a sequence are kept even
+    when they equal the tokenizer's pad token, because Whisper pads with
+    ``<|endoftext|>``: masking those would drop the real terminating EOS from
+    the loss and the model would never learn to stop generating.
     """
     if not labels:
         raise ValueError("cannot pad an empty batch")
@@ -44,8 +44,6 @@ def pad_label_batch(
             for label in labels
         ]
     )
-    if pad_token_id is not None:
-        padded[padded == pad_token_id] = IGNORE_INDEX
     return padded
 
 
@@ -60,8 +58,5 @@ class SpeechCollator:
             "input_features": stack_input_features(
                 [feature["input_features"] for feature in features]
             ),
-            "labels": pad_label_batch(
-                [feature["labels"] for feature in features],
-                pad_token_id=self.processor.tokenizer.pad_token_id,
-            ),
+            "labels": pad_label_batch([feature["labels"] for feature in features]),
         }

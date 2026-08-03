@@ -45,15 +45,14 @@ def test_pad_label_batch_pads_with_ignore_index():
     assert padded.tolist() == [[5, 6, 7], [8, IGNORE_INDEX, IGNORE_INDEX]]
 
 
-def test_pad_label_batch_masks_pad_tokens():
-    labels = [torch.tensor([5, 0, 7]), torch.tensor([0])]
+def test_pad_label_batch_keeps_eos_tokens_inside_sequences():
+    # 0 is Whisper's pad token and also its EOS token; real occurrences must
+    # stay in the loss.
+    labels = [torch.tensor([5, 0]), torch.tensor([6, 7, 0])]
 
-    padded = pad_label_batch(labels, pad_token_id=0)
+    padded = pad_label_batch(labels)
 
-    assert padded.tolist() == [
-        [5, IGNORE_INDEX, 7],
-        [IGNORE_INDEX, IGNORE_INDEX, IGNORE_INDEX],
-    ]
+    assert padded.tolist() == [[5, 0, IGNORE_INDEX], [6, 7, 0]]
 
 
 def test_pad_label_batch_keeps_equal_length_labels_intact():
@@ -67,7 +66,7 @@ def test_pad_label_batch_rejects_empty_batch():
         pad_label_batch([])
 
 
-def test_speech_collator_returns_features_and_masked_labels():
+def test_speech_collator_returns_features_and_padded_labels():
     collator = SpeechCollator(processor=_Processor(pad_token_id=0))
     batch = collator(
         [
@@ -78,6 +77,6 @@ def test_speech_collator_returns_features_and_masked_labels():
 
     assert batch["input_features"].shape == (2, 80, 3000)
     assert batch["labels"].tolist() == [
-        [5, IGNORE_INDEX],
+        [5, 0],
         [6, IGNORE_INDEX],
     ]
