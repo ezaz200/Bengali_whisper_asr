@@ -19,6 +19,17 @@ pip install -r requirements.txt
 
 Open notebooks/bengali_whisper_asr.ipynb in Colab.
 
+## Tests
+The reusable pipeline logic from the notebook lives in `bengali_asr/`
+(data pairing/splitting, audio preprocessing and augmentation, label
+collation, WER/CER metrics).
+
+    pip install torch --index-url https://download.pytorch.org/whl/cpu
+    pip install -e ".[dev]"
+    pytest
+
+`pytest` prints a coverage report for `bengali_asr`.
+
 ## Tech stack
 Python · HuggingFace Transformers · Whisper · PyTorch
 Google Colab T4 GPU
